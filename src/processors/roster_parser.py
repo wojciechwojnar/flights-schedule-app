@@ -18,6 +18,10 @@ class RosterParser:
     FULL_FLIGHT_PATTERN = re.compile(
         r"^(\d{1,2})\.\s([A-Za-z]{3})\sLO\s(\d{1,5})\s([A-Za-z]{3})\s(\d{4})\s(\d{4})\s([A-Za-z]{3})"
     )
+    FULL_FLIGHT_PATTERN_REQUESTED = re.compile(
+        r"^(\d{1,2})\.\s([A-Za-z]{3})\sLO\s(\d{1,5})\s(?:[A-Z]\s)?"
+        r"([A-Za-z]{3})\s(\d{4})\s(\d{4})\s([A-Za-z]{3})(?:\s[A-Z0-9]{3})?$"
+    )
     CUTOFF_DATETIME_PATTERN = re.compile(
         r'\b(\d{1,2}[A-Za-z]{3}\d{2})\b'
     )
@@ -120,7 +124,7 @@ class RosterParser:
     @classmethod
     def _is_valid_flight_line(cls, line: str) -> bool:
         """Check if line contains a valid flight pattern"""
-        return bool(cls.FULL_FLIGHT_PATTERN.match(line))
+        return bool(cls.FULL_FLIGHT_PATTERN.match(line) or cls.FULL_FLIGHT_PATTERN_REQUESTED.match(line))
     
     @classmethod
     def parse_flight_to_event(
@@ -141,6 +145,8 @@ class RosterParser:
             FlightEvent object or None if parsing fails
         """
         match = cls.FULL_FLIGHT_PATTERN.match(flight_line)
+        if not match:
+            match = cls.FULL_FLIGHT_PATTERN_REQUESTED.match(flight_line)
         if not match:
             return None
         
